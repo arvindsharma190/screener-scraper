@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Analysis | Stock Intelligence</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-green: #089981;
+            --accent-red: #f23645;
+            --bg-sidebar: #131722;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-muted: #787b86;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #0d0e12;
+            color: #e5e7eb;
+            display: flex;
+            flex-direction: row-reverse;
+            /* Moved sidebar to right */
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-left: 1px solid #2a2e39;
+            /* Changed to left border */
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: relative;
+            transition: width 0.25s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 36px !important;
+            overflow: hidden;
+        }
+
+        .sidebar-collapse-btn {
+            position: absolute;
+            left: 5px;
+            /* Moved button to left side near border */
+            top: 14px;
+            width: 24px;
+            height: 24px;
+            background: #1e222d;
+            border: 1px solid #363c4e;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            color: #787b86;
+            font-size: 15px;
+            font-weight: bold;
+            line-height: 1;
+            transition: all 0.2s;
+            user-select: none;
+            flex-shrink: 0;
+            padding: 0;
+        }
+
+        .sidebar-collapse-btn:hover {
+            color: #d1d4dc;
+            background: #2a2e39;
+        }
+
+        .sidebar-header {
+            padding: 10px 15px;
+            border-bottom: 1px solid #2a2e39;
+        }
+
+        .watchlist-management-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .watchlist-selector-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.1s;
+            user-select: none;
+        }
+
+        .watchlist-selector-container:hover {
+            background: #2a2e39;
+        }
+
+        #currentWatchlistLabel {
+            font-weight: 600;
+            font-size: 14px;
+            color: #d1d4dc;
+        }
+
+        .selector-arrow {
+            border: solid #787b86;
+            border-width: 0 2px 2px 0;
+            display: inline-block;
+            padding: 3px;
+            transform: rotate(45deg);
+            margin-bottom: 3px;
+        }
+
+        .watchlist-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: #1e222d;
+            border: 1px solid #363c4e;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            z-index: 1001;
+            margin-top: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            font-size: 13px;
+            color: #d1d4dc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.1s;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: #2a2e39;
+        }
+
+        .dropdown-item.active {
+            color: #2962ff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #363c4e;
+            margin: 4px 0;
+        }
+
+        .dropdown-footer {
+            padding: 8px 15px;
+            color: #2962ff;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .dropdown-footer:hover {
+            text-decoration: underline;
+        }
+
+        .delete-watchlist-btn {
+            color: #787b86;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 4px;
+            transition: color 0.1s;
+        }
+
+        .delete-watchlist-btn:hover {
+            color: #f23645;
+        }
+
+        .add-symbol-btn {
+            background: none;
+            border: none;
+            color: #d1d4dc;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.1s, color 0.1s;
+        }
+
+        .add-symbol-btn:hover {
+            background: #2a2e39;
+            color: #2962ff;
+        }
+
+        .sidebar-filter-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-toggle-btn {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid #363c4e;
+            background: #1e222d;
+            color: #b2b5be;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sidebar-toggle-btn.active {
+            background: rgba(33, 150, 243, 0.15);
+            border-color: #2196f3;
+            color: #2196f3;
+        }
+
+        .tv-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 5px;
+        }
+
+        .tv-header-col {
+            font-size: 13px;
+            font-weight: 500;
+            color: #787b86;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tv-header-col:hover {
+            color: #d1d4dc;
+        }
+
+        .sort-indicator {
+            font-size: 10px;
+            display: none;
+        }
+
+        .sort-indicator.active {
+            display: inline-block;
+        }
+
+        .stock-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .stock-item {
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid #2a2e39;
+            transition: background 0.1s;
+            position: relative;
+        }
+
+        .stock-item:hover {
+            background: #1e222d;
+        }
+
+        .stock-item.active {
+            background: #1e222d;
+        }
+
+        .stock-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+            flex: 1;
+            padding-left: 8px;
+        }
+
+        .stock-item .remove-btn {
+            opacity: 0;
+            color: #787b86;
+            margin-right: 5px;
+            font-size: 16px;
+            transition: opacity 0.1s, color 0.1s;
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+
+        .stock-item:hover .remove-btn {
+            opacity: 1;
+        }
+
+        .stock-item .remove-btn:hover {
+            color: #f23645;
+        }
+
+        .stock-item-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            padding-left: 10px;
+        }
+
+        .stock-ribbon {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 24px;
+            clip-path: polygon(0% 0%, 100% 0%, 75% 50%, 100% 100%, 0% 100%);
+            cursor: pointer;
+            z-index: 5;
+            transition: width 0.1s, opacity 0.2s;
+        }
+
+        .stock-ribbon:hover {
+            opacity: 0.8;
+        }
+
+        .ribbon-red {
+            background-color: #f23645;
+        }
+
+        .ribbon-blue {
+            background-color: #2962ff;
+        }
+
+        .ribbon-green {
+            background-color: #089981;
+        }
+
+        .ribbon-orange {
+            background-color: #ff9800;
+        }
+
+        .ribbon-purple {
+            background-color: #9c27b0;
+        }
+
+        .ribbon-cyan {
+            background-color: #00bcd4;
+        }
+
+        .ribbon-pink {
+            background-color: #ff4081;
+        }
+
+        .ribbon-none {
+            background-color: #363c4e;
+            clip-path: none;
+            width: 4px;
+            border-radius: 0 2px 2px 0;
+        }
+
+        .stock-logo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #5d606b;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .stock-symbol-container {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            overflow: hidden;
+        }
+
+        .stock-symbol {
+            font-weight: 600;
+            font-size: 14px;
+            color: #d1d4dc;
+            white-space: nowrap;
+        }
+
+        .stock-change {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stock-change.up {
+            color: #089981;
+        }
+
+        .stock-change.down {
+            color: #f23645;
+        }
+
+        /* Color Picker */
+        .color-picker-palette {
+            position: fixed;
+            background: #1e222d;
+            border: 1px solid #363c4e;
+            border-radius: 4px;
+            padding: 6px;
+            display: none;
+            flex-direction: row;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .color-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.1s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.2);
+        }
+
+        .color-swatch.active {
+            border-color: #2962ff;
+            background-clip: content-box;
+            padding: 2px;
+        }
+
+        .swatch-red {
+            background: #f23645;
+        }
+
+        .swatch-blue {
+            background: #2962ff;
+        }
+
+        .swatch-green {
+            background: #089981;
+        }
+
+        .swatch-orange {
+            background: #ff9800;
+        }
+
+        .swatch-purple {
+            background: #9c27b0;
+        }
+
+        .swatch-cyan {
+            background: #00bcd4;
+        }
+
+        .swatch-pink {
+            background: #ff4081;
+        }
+
+        .swatch-none {
+            background: #363c4e;
+            position: relative;
+        }
+
+        .swatch-none::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 12px;
+            height: 2px;
+            background: #f23645;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #131722;
+            border-bottom: 1px solid #2a2e39;
+            padding: 0 16px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            gap: 0;
+        }
+
+        .back-link {
+            color: #787b86;
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .back-link:hover {
+            background: #1e222d;
+            color: #d1d4dc;
+        }
+
+        .search-box {
+            background: #1e222d;
+            border: 1px solid #363c4e;
+            border-radius: 4px;
+            padding: 8px 12px;
+            color: #d1d4dc;
+            font-size: 14px;
+            width: 250px;
+            transition: border-color 0.2s;
+        }
+
+        .search-box:focus {
+            border-color: #2962ff;
+            outline: none;
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 350px;
+            background: #1e222d;
+            border: 1px solid #363c4e;
+            border-radius: 4px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+            z-index: 2100;
+            display: none;
+            flex-direction: column;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 5px;
+        }
+
+        .suggestion-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #2a2e39;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.1s;
+        }
+
+        .suggestion-item:hover {
+            background: #2a2e39;
+        }
+
+        .suggestion-symbol {
+            color: #d1d4dc;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .suggestion-name {
+            color: #787b86;
+            font-size: 12px;
+            margin-left: 10px;
+            flex: 1;
+            text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ===== DETAILS PANEL ===== */
+        .details-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .company-header {
+            border-bottom: 1px solid #2a2e39;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .data-type-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .data-type-badge.standalone {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+
+        .data-type-badge.consolidated {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+            margin-bottom: 0;
+        }
+
+        .metric-card {
+            background: #1e222d;
+            padding: 7px 9px;
+            border-radius: 5px;
+            border-left: 3px solid #363c4e;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: #787b86;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            letter-spacing: 0.03em;
+        }
+
+        .metric-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #d1d4dc;
+        }
+
+        /* ===== TABS ===== */
+        .screener-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid #2a2e39;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .screener-tab {
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            color: #787b86;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+
+        .screener-tab:hover {
+            color: #d1d4dc;
+        }
+
+        .screener-tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+
+        .financial-tab-content {
+            display: none;
+        }
+
+        .financial-tab-content.active {
+            display: block;
+        }
+
+        /* ===== TABLES ===== */
+        .financial-table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .financial-table-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .financial-table-wrapper th {
+            background: #1e222d;
+            color: #787b86;
+            font-weight: 600;
+            padding: 8px 12px;
+            text-align: right;
+            position: sticky;
+            top: 0;
+        }
+
+        .financial-table-wrapper th:first-child {
+            text-align: left;
+        }
+
+        .financial-table-wrapper td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #1e222d;
+            text-align: right;
+            color: #d1d4dc;
+        }
+
+        .financial-table-wrapper td:first-child {
+            text-align: left;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+
+        .financial-table-wrapper .highlight-row td {
+            background: rgba(59, 130, 246, 0.05);
+            font-weight: 600;
+        }
+
+        /* ===== CHARTS ===== */
+        .chart-card {
+            background: #1e222d;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ===== LYNCH & NOTES ===== */
+        .analysis-section {
+            background: #1e222d;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .analysis-lynch-select {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #363c4e;
+            background: #0d0e12;
+            color: #d1d4dc;
+            font-size: 14px;
+            min-width: 180px;
+        }
+
+        .analysis-lynch-select.slow-grower {
+            border-color: #6b7280;
+        }
+
+        .analysis-lynch-select.stalwart {
+            border-color: #3b82f6;
+        }
+
+        .analysis-lynch-select.fast-grower {
+            border-color: #10b981;
+        }
+
+        .analysis-lynch-select.cyclical {
+            border-color: #f59e0b;
+        }
+
+        .analysis-lynch-select.turnaround {
+            border-color: #ef4444;
+        }
+
+        .analysis-lynch-select.asset-play {
+            border-color: #8b5cf6;
+        }
+
+        .analysis-lynch-select.avoid {
+            border-color: #f23645;
+        }
+
+        .analysis-notes-textarea {
+            width: 100%;
+            min-height: 80px;
+            background: #0d0e12;
+            border: 1px solid #363c4e;
+            border-radius: 4px;
+            color: #d1d4dc;
+            padding: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+        .save-notes-btn {
+            margin-top: 8px;
+            padding: 6px 16px;
+            background: #2962ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .save-notes-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: #1e222d;
+            border: 1px solid #363c4e;
+            border-radius: 8px;
+            width: 400px;
+            padding: 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #d1d4dc;
+            font-size: 18px;
+        }
+
+        .modal-input {
+            width: 100%;
+            background: #0d0e12;
+            border: 1px solid #363c4e;
+            border-radius: 4px;
+            padding: 10px 12px;
+            color: #d1d4dc;
+            font-size: 14px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-secondary {
+            background: none;
+            color: #d1d4dc;
+        }
+
+        .btn-primary {
+            background: #2962ff;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        /* ===== NO SELECTION / MARKET PULSE ===== */
+        #noSelection {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .pulse-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            background: #1e222d;
+            border: 1px solid #2a2e39;
+            border-radius: 6px;
+            padding: 10px 14px;
+            cursor: pointer;
+            min-width: 110px;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .pulse-card:hover {
+            background: #2a2e39;
+            border-color: #363c4e;
+        }
+
+        .pulse-card-symbol {
+            font-size: 12px;
+            font-weight: 700;
+            color: #d1d4dc;
+            letter-spacing: 0.02em;
+        }
+
+        .pulse-card-name {
+            font-size: 10px;
+            color: #787b86;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+            margin-top: 1px;
+        }
+
+        .pulse-card-chg {
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .pulse-card-mcap {
+            font-size: 10px;
+            color: #787b86;
+            margin-top: 1px;
+        }
+
+        .pulse-stat-pill {
+            background: #1e222d;
+            border: 1px solid #2a2e39;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 12px;
+            color: #d1d4dc;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .pulse-stat-label {
+            font-size: 10px;
+            color: #787b86;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* ===== HEADER LINKS ===== */
+        .header-link {
+            padding: 5px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        .header-link:hover {
+            opacity: 0.8;
+        }
+
+        /* TV-style context menu */
+        .ctx-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 14px;
+            cursor: pointer;
+            color: #d1d4dc;
+            transition: background 0.1s;
+        }
+
+        .ctx-menu-item:hover {
+            background: #2a2e39;
+        }
+
+        .ctx-color-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.15s, transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        .ctx-color-swatch:hover {
+            transform: scale(1.25);
+        }
+
+        .ctx-color-swatch.active {
+            border-color: #fff;
+        }
+
+        .ctx-color-swatch.swatch-none {
+            background: #363c4e;
+            position: relative;
+        }
+
+        .ctx-color-swatch.swatch-none::after {
+            content: '✕';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8px;
+            color: #787b86;
+            line-height: 1;
+        }
+
+        /* ===== 2-COLUMN DETAILS LAYOUT ===== */
+        .details-two-col {
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .details-left {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .details-right {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        /* Tighter analysis section when in left col */
+        .details-left .analysis-section {
+            padding: 14px;
+            margin-bottom: 0;
+        }
+
+        .details-left .analysis-notes-textarea {
+            min-height: 70px;
+        }
+
+        /* Charts grid - 3 equal columns at full width */
+        .details-right .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .details-right .chart-card {
+            margin-bottom: 0;
+        }
+
+        .details-right .chart-container {
+            height: 250px;
+        }
+
+        /* TV-style inline metrics bar */
+        .tv-metric {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6px 14px;
+            border-right: 1px solid #2a2e39;
+            min-width: 80px;
+            cursor: default;
+        }
+
+        .tv-metric:hover {
+            background: #1e222d;
+        }
+
+        .tv-metric-label {
+            font-size: 10px;
+            color: #787b86;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 500;
+            margin-bottom: 2px;
+            white-space: nowrap;
+        }
+
+        .tv-metric-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #d1d4dc;
+            white-space: nowrap;
+        }
+
+        /* Company header with inline price */
+        .company-header-meta {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar" id="watchlistSidebar">
+        <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="Collapse Watchlist">&#8250;</button>
+        <div class="sidebar-header">
+            <div class="watchlist-management-row">
+                <div class="watchlist-selector-container" id="watchlistSelectorBtn">
+                    <span id="currentWatchlistLabel">All Symbols</span>
+                    <i class="selector-arrow"></i>
+                    <div class="watchlist-dropdown" id="watchlistDropdown"></div>
+                </div>
+                <button class="add-symbol-btn" id="addSymbolBtn" title="Add Symbol">+</button>
+            </div>
+
+            <div class="sidebar-filter-row">
+                <button class="sidebar-toggle-btn" id="sidebar-net-op-toggle">Net OP Growth</button>
+                <button class="sidebar-toggle-btn" id="sidebar-de-low-toggle">D/E &lt; 0.25</button>
+            </div>
+
+            <div class="tv-header-row">
+                <span class="tv-header-col" id="sortSymbol">Symbol <span class="sort-indicator"
+                        id="sortSymbolInd"></span></span>
+                <span class="tv-header-col" id="sortDate" style="display: none;">Date <span class="sort-indicator"
+                        id="sortDateInd"></span></span>
+                <span class="tv-header-col" id="sortChange">Chg% <span class="sort-indicator"
+                        id="sortChangeInd"></span></span>
+            </div>
+        </div>
+        <div class="stock-list" id="stockList"></div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content">
+        <div class="header">
+            <!-- Left: company info + nav + search -->
+            <div style="display: flex; align-items: center; height: 100%;">
+                <!-- Company info — leftmost -->
+                <div
+                    style="display: flex; align-items: center; height: 100%; padding: 0 14px; border-right: 1px solid #2a2e39; gap: 10px;">
+                    <span id="header-company-name"
+                        style="font-size: 13px; font-weight: 700; color: #d1d4dc; letter-spacing: 0.02em; white-space: nowrap;"></span>
+                    <span id="header-price" style="font-size: 15px; font-weight: 700; color: #d1d4dc;"></span>
+                    <span id="header-change"
+                        style="font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 3px;"></span>
+                    <span id="header-tijori" style="display: inline-flex; gap: 4px; align-items: center;"></span>
+                </div>
+                <a href="dashboard.html" class="back-link"
+                    style="height: 100%; border-radius: 0; padding: 0 14px; border-right: 1px solid #2a2e39;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5m7 7l-7-7 7-7" />
+                    </svg>
+                    <span style="font-size: 12px; letter-spacing: 0.03em;">Dashboard</span>
+                </a>
+                <div style="position: relative; padding: 0 10px; height: 100%; display: flex; align-items: center;">
+                    <input type="text" class="search-box" placeholder="Search symbol..." id="searchBox"
+                        autocomplete="off"
+                        style="width: 180px; height: 28px; padding: 4px 10px; font-size: 13px; border-radius: 4px;">
+                    <div id="searchSuggestions" class="search-suggestions"></div>
+                </div>
+            </div>
+            <!-- Right: actions -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <select id="analysis-lynch-select" class="analysis-lynch-select"
+                    style="font-size: 12px; padding: 4px 8px; height: 28px; display: none;">
+                    <option value="">Lynch Category</option>
+                    <option value="slow-grower">Slow Grower</option>
+                    <option value="stalwart">Stalwart</option>
+                    <option value="fast-grower">Fast Grower</option>
+                    <option value="cyclical">Cyclical</option>
+                    <option value="turnaround">Turnaround</option>
+                    <option value="asset-play">Asset Play</option>
+                    <option value="avoid">Avoid</option>
+                </select>
+                <a id="screener-link" href="#" target="_blank" class="header-link"
+                    style="display: none; font-size: 12px; padding: 4px 10px; background: #2a2e39; color: #9598a1; border-radius: 4px; text-decoration: none;">Screener</a>
+                <a id="chart-link" href="#" target="_blank" class="header-link"
+                    style="display: none; font-size: 12px; padding: 4px 10px; background: rgba(41,98,255,0.12); color: #2962ff; border-radius: 4px; text-decoration: none; border: 1px solid rgba(41,98,255,0.25);">Chart</a>
+                <button class="add-symbol-btn" id="addToWatchlistHeaderBtn" title="Add to Watchlist"
+                    style="display: none; visibility: hidden; width: 0; padding: 0; margin: 0; border: none;">+
+                    Watchlist</button>
+            </div>
+        </div>
+
+        <!-- Details Panel -->
+        <div class="details-panel" id="company-details" style="display: none;">
+
+            <!-- Notes bar -->
+            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                <textarea id="analysis-notes" class="analysis-notes-textarea"
+                    placeholder="Add your notes about this company..."
+                    style="flex: 1; height: 36px; min-height: 36px; resize: none; margin: 0; padding: 8px 10px; font-size: 13px;"></textarea>
+                <button id="save-analysis-notes" class="save-notes-btn"
+                    style="margin: 0; padding: 8px 16px; white-space: nowrap;">Save Notes</button>
+            </div>
+
+            <!-- Key Metrics — TV-style inline bar -->
+            <div
+                style="display: flex; align-items: stretch; background: #131722; border-bottom: 1px solid #2a2e39; margin-bottom: 0; flex-wrap: wrap;">
+                <div class="tv-metric"><span class="tv-metric-label">Mkt Cap</span><span class="tv-metric-value"
+                        id="sr-mcap">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">P/E</span><span class="tv-metric-value"
+                        id="sr-pe">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">P/B</span><span class="tv-metric-value"
+                        id="sr-pb">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">ROCE</span><span class="tv-metric-value"
+                        id="sr-roce">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">ROE</span><span class="tv-metric-value"
+                        id="sr-roe">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">ROA</span><span class="tv-metric-value"
+                        id="sr-roa">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">D/E</span><span class="tv-metric-value"
+                        id="sr-debt">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">Pledged</span><span class="tv-metric-value"
+                        id="sr-pledged">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">Div Yield</span><span class="tv-metric-value"
+                        id="sr-div">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">Book Val</span><span class="tv-metric-value"
+                        id="sr-bv">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">Face Val</span><span class="tv-metric-value"
+                        id="sr-face">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">ATH</span><span class="tv-metric-value"
+                        id="sr-high-price">-</span></div>
+                <div class="tv-metric"><span class="tv-metric-label">Upside</span><span class="tv-metric-value"
+                        id="sr-target">-</span></div>
+            </div>
+
+            <!-- MAIN CHART SECTION (New) -->
+            <div class="chart-card" style="margin-bottom: 25px; height: 400px; padding: 0;">
+                <div class="chart-container" id="candlestick-chart-container"
+                    style="height: 100%; border-radius: 8px; overflow: hidden; position: relative;">
+                    <div id="tv-chart" style="width: 100%; height: 100%;"></div>
+                    <div id="loadingOverlay"
+                        style="position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(13,14,18,0.8); display: flex; align-items: center; justify-content: center; z-index: 10;">
+                        <div class="spinner"
+                            style="width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-Column Layout: Left = Metrics + Analysis, Right = Charts -->
+            <div class="details-two-col">
+
+                <!-- Charts -->
+                <div class="details-right">
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-container">
+                                <canvas id="annual-metrics-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-container">
+                                <canvas id="quarterly-metrics-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-container">
+                                <canvas id="company-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Financial Tabs -->
+            <div class="screener-tabs">
+                <button class="screener-tab active" data-financial-tab="quarterly">Quarterly Results</button>
+                <button class="screener-tab" data-financial-tab="profit-loss">Profit & Loss</button>
+                <button class="screener-tab" data-financial-tab="balance-sheet">Balance Sheet</button>
+                <button class="screener-tab" data-financial-tab="cash-flow">Cash Flow</button>
+                <button class="screener-tab" data-financial-tab="ratios">Ratios</button>
+                <button class="screener-tab" data-financial-tab="shareholding">Shareholding</button>
+            </div>
+
+            <div id="quarterly-tab" class="financial-tab-content active">
+                <div class="financial-table-wrapper">
+                    <table id="quarterly-table"></table>
+                </div>
+            </div>
+
+            <div id="profit-loss-tab" class="financial-tab-content">
+                <div class="financial-table-wrapper">
+                    <table id="profit-loss-table"></table>
+                </div>
+            </div>
+
+            <div id="balance-sheet-tab" class="financial-tab-content">
+                <div class="financial-table-wrapper">
+                    <table id="balance-sheet-table"></table>
+                </div>
+            </div>
+
+            <div id="cash-flow-tab" class="financial-tab-content">
+                <div class="financial-table-wrapper">
+                    <table id="cash-flow-table"></table>
+                </div>
+            </div>
+
+            <div id="ratios-tab" class="financial-tab-content">
+                <div class="financial-table-wrapper">
+                    <table id="ratios-table"></table>
+                </div>
+            </div>
+
+            <div id="shareholding-tab" class="financial-tab-content">
+                <div class="financial-table-wrapper">
+                    <table id="shareholding-table"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Selection Message / Market Pulse -->
+        <div id="noSelection" style="flex:1; overflow-y:auto; background:#131722; padding:20px 24px;">
+
+            <!-- Header row -->
+            <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px;">
+                <div>
+                    <span style="font-size:15px; font-weight:700; color:#d1d4dc;">Today's Market Pulse</span>
+                    <span id="pulse-date" style="font-size:12px; color:#787b86; margin-left:10px;"></span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <span id="pulse-up-count"
+                        style="font-size:12px; color:#089981; background:rgba(8,153,129,0.1); padding:3px 10px; border-radius:12px;"></span>
+                    <span id="pulse-down-count"
+                        style="font-size:12px; color:#f23645; background:rgba(242,54,69,0.1); padding:3px 10px; border-radius:12px;"></span>
+                </div>
+            </div>
+
+            <!-- Stat pills row -->
+            <div id="pulse-stats" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;"></div>
+
+            <!-- Top gainers -->
+            <div style="margin-bottom:20px;">
+                <div
+                    style="font-size:11px; font-weight:600; color:#787b86; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">
+                    Top Gainers</div>
+                <div id="pulse-gainers" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Top losers -->
+            <div style="margin-bottom:20px;">
+                <div
+                    style="font-size:11px; font-weight:600; color:#787b86; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">
+                    Top Losers</div>
+                <div id="pulse-losers" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Most active by market cap -->
+            <div style="margin-bottom:20px;">
+                <div
+                    style="font-size:11px; font-weight:600; color:#787b86; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">
+                    Largest by Mkt Cap (filtered)</div>
+                <div id="pulse-largecap" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Sector heatmap / breadth bar -->
+            <div>
+                <div
+                    style="font-size:11px; font-weight:600; color:#787b86; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">
+                    Market Breadth</div>
+                <div id="pulse-breadth-bar"
+                    style="height:8px; border-radius:4px; overflow:hidden; display:flex; margin-bottom:6px;"></div>
+                <div id="pulse-breadth-label" style="font-size:11px; color:#787b86;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Color Picker Popup -->
+    <div id="colorPicker" class="color-picker-palette"></div>
+
+    <!-- TV-style Right-Click Context Menu -->
+    <div id="stockContextMenu" style="
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        background: #1e222d;
+        border: 1px solid #363c4e;
+        border-radius: 6px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        min-width: 220px;
+        font-size: 13px;
+        color: #d1d4dc;
+        padding: 6px 0;
+        user-select: none;
+    ">
+        <!-- Header: symbol + flag colors -->
+        <div id="ctxMenuTitle"
+            style="padding: 8px 14px 6px; font-weight: 700; font-size: 13px; color: #d1d4dc; border-bottom: 1px solid #2a2e39; display: flex; align-items: center; justify-content: space-between;">
+            <span id="ctxMenuSymbolLabel"></span>
+            <div style="display: flex; gap: 4px; align-items: center;">
+                <span id="ctxShortcut" style="font-size: 10px; color: #787b86; margin-right: 4px;">⌥ ↵</span>
+            </div>
+        </div>
+        <!-- Flag color swatches -->
+        <div style="padding: 8px 14px; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid #2a2e39;">
+            <span style="font-size: 11px; color: #787b86; margin-right: 4px; white-space: nowrap;">Flag:</span>
+            <div id="ctxColorSwatches" style="display: flex; gap: 5px; flex-wrap: wrap;"></div>
+        </div>
+        <!-- Actions -->
+        <div id="ctxAddToWatchlist" class="ctx-menu-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="flex-shrink:0">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+            </svg>
+            <span id="ctxAddToWatchlistLabel">Add to watchlist</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                style="margin-left:auto">
+                <path d="M9 18l6-6-6-6" />
+            </svg>
+        </div>
+        <div id="ctxAddNote" class="ctx-menu-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="flex-shrink:0">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            <span id="ctxAddNoteLabel">Add note</span>
+        </div>
+        <div style="height: 1px; background: #2a2e39; margin: 4px 0;"></div>
+        <div id="ctxViewScreener" class="ctx-menu-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="flex-shrink:0">
+                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            View on Screener
+        </div>
+        <div id="ctxViewChart" class="ctx-menu-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="flex-shrink:0">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            Open Chart
+        </div>
+        <!-- Watchlist submenu (shown inline) -->
+        <div id="ctxWatchlistSubmenu" style="display:none; border-top: 1px solid #2a2e39; padding: 4px 0;"></div>
+    </div>
+
+    <!-- Create/Rename List Modal -->
+    <div id="listModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Create New Watchlist</h3>
+            </div>
+            <input type="text" id="listNameInput" class="modal-input" placeholder="List name...">
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="modalSaveBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Symbol Search Modal -->
+    <div id="symbolSearchModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Symbol</h3>
+            </div>
+            <input type="text" id="symbolSearchInput" class="modal-input" placeholder="Search symbol...">
+            <div class="stock-list" id="searchResultList" style="max-height: 300px;"></div>
+            <div class="modal-footer" style="margin-top: 15px;">
+                <button class="btn btn-secondary" id="searchCancelBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add To Watchlist Manager Modal -->
+    <div id="addToWatchlistModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 300px;">
+            <div class="modal-header">
+                <h3>Manage Watchlists</h3>
+            </div>
+            <div id="watchlistChecklist" class="stock-list" style="max-height: 300px; padding: 10px;"></div>
+            <div class="modal-footer" style="margin-top: 15px;">
+                <button class="btn btn-primary" id="closeWatchlistManagerBtn">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="symbols_data.js"></script>
+    <script src="tijori_data.js"></script>
+    <script src="company_analysis_app.js?v=2"></script>
+    <script>
+        // Hide "no selection" message when company details become visible
+        const observer = new MutationObserver(() => {
+            const details = document.getElementById('company-details');
+            const noSel = document.getElementById('noSelection');
+            if (details && noSel) {
+                noSel.style.display = details.style.display === 'block' ? 'none' : '';
+            }
+        });
+        const target = document.getElementById('company-details');
+        if (target) observer.observe(target, { attributes: true, attributeFilter: ['style'] });
+
+        // Sidebar collapse toggle
+        const sidebarCollapseBtn = document.getElementById('sidebarCollapseBtn');
+        const watchlistSidebar = document.getElementById('watchlistSidebar');
+        if (sidebarCollapseBtn && watchlistSidebar) {
+            sidebarCollapseBtn.addEventListener('click', () => {
+                const isCollapsed = watchlistSidebar.classList.toggle('collapsed');
+                sidebarCollapseBtn.innerHTML = isCollapsed ? '&#8250;' : '&#8249;';
+                sidebarCollapseBtn.title = isCollapsed ? 'Expand Watchlist' : 'Collapse Watchlist';
+            });
+        }
+
+    </script>
+</body>
+
+</html>

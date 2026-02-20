@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tijori Data Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <!-- Responsive DataTables CSS -->
+    <link href="https://cdn.datatables.net/responsive/2.4.1/css/responsive.bootstrap5.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent-color: #3b82f6;
+            --border-color: #334155;
+            --table-hover: #2d3748;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .navbar {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .navbar-brand:hover {
+            color: var(--accent-color);
+        }
+
+        .container-fluid {
+            width: 95%;
+            max-width: 1600px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-header {
+            background-color: transparent;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h5.card-title {
+            margin: 0;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Table Styling */
+        table.dataTable {
+            width: 100% !important;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table> :not(caption)>*>* {
+            background-color: transparent;
+            color: var(--text-primary);
+            border-bottom-color: var(--border-color);
+            padding: 1rem 0.75rem;
+            vertical-align: middle;
+        }
+
+        .table-hover>tbody>tr:hover>* {
+            color: var(--text-primary);
+            background-color: var(--table-hover);
+        }
+
+        thead th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border-color) !important;
+        }
+
+        /* Filter Controls */
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 0 1.5rem;
+        }
+
+        .form-select,
+        .form-control {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        /* DataTables Customization */
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_processing,
+        .dataTables_wrapper .dataTables_paginate {
+            color: var(--text-secondary) !important;
+            margin-bottom: 1rem;
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            padding: 0.25rem 2rem 0.25rem 0.75rem;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            margin-left: 0.5rem;
+        }
+
+        .page-link {
+            background-color: var(--bg-color);
+            border-color: var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .page-link:hover {
+            background-color: var(--table-hover);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .page-item.disabled .page-link {
+            background-color: var(--bg-color);
+            border-color: var(--border-color);
+            color: #475569;
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 500;
+            padding: 0.35em 0.65em;
+            border-radius: 0.375rem;
+        }
+
+        .badge-promoter-buying {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .badge-demerger {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .badge-buyback {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .badge-whales-buying {
+            background-color: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+        }
+
+        .badge-popular-with-smallcap-mutual-funds {
+            background-color: rgba(236, 72, 153, 0.2);
+            color: #f472b6;
+        }
+
+        .details-cell {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            max-width: 400px;
+        }
+
+        /* Multi-value styles for grouped data */
+        .multi-value-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .multi-value-item {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .multi-value-item:last-child {
+            border-bottom: none;
+        }
+
+        .multi-value-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .multi-value-content {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .market-cap {
+            font-family: 'Inter', monospace;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <a class="navbar-brand" href="#">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                Tijori Scraper Dashboard
+            </a>
+            <a href="dashboard.html" class="btn btn-outline-secondary btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                Main Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-fluid mb-5">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Scraped Data</h5>
+                <div class="text-secondary small" id="last-updated"></div>
+            </div>
+
+            <div class="card-body">
+                <div class="filter-controls row g-3">
+                    <div class="col-md-3">
+                        <label for="categoryFilter"
+                            class="form-label text-secondary small text-uppercase fw-bold">Filter By Category</label>
+                        <select id="categoryFilter" class="form-select">
+                            <option value="">All Categories</option>
+                            <option value="promoter-buying">Promoter Buying</option>
+                            <option value="demerger">Demerger</option>
+                            <option value="buyback">Buyback</option>
+                            <option value="whales-buying">Whales Buying</option>
+                            <option value="popular-with-smallcap-mutual-funds">Smallcap Mutual Funds</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="tijoriTable" class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Company</th>
+                                <th>Date</th>
+                                <th>Details</th>
+                                <th class="text-end">Market Cap (Cr.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Source -->
+    <script src="tijori_data.js"></script>
+    <script src="price_history_data.js"></script>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.4.1/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.4.1/js/responsive.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Check if data exists
+            if (typeof tijoriData === 'undefined' || !tijoriData.length) {
+                $('tbody').html('<tr><td colspan="7" class="text-center py-4 text-warning">No data found. Please run the export script (python3 tijori_export.py) first.</td></tr>');
+                return;
+            }
+
+            // Populate Last Updated
+            if (tijoriData.length > 0) {
+                const lastScraped = new Date(tijoriData[0].scraped_at).toLocaleString();
+                $('#last-updated').text(`Last Updated: ${lastScraped}`);
+            }
+
+            // --- Aggregation Helpers ---
+            const parseCurrency = (val) => {
+                if (!val || typeof val !== 'string') return 0;
+                const clean = val.replace(/[₹, \s]/g, '');
+                let num = parseFloat(clean) || 0;
+                if (val.toLowerCase().includes('cr')) num *= 10000000;
+                else if (val.toLowerCase().includes('lakh')) num *= 100000;
+                return num;
+            };
+
+            const formatCurrency = (val) => {
+                if (val === 0) return '-';
+                if (val >= 10000000) return `₹${(val / 10000000).toFixed(2)} Crs`;
+                if (val >= 100000) return `₹${(val / 100000).toFixed(2)} Lakhs`;
+                return `₹${Math.round(val).toLocaleString()}`;
+            };
+
+            const parseQty = (val) => {
+                if (!val || typeof val !== 'string') return 0;
+                return parseInt(val.replace(/[, \s]/g, '')) || 0;
+            };
+
+            // --- Dynamic Grouping & Processing ---
+            const companyMap = new Map();
+
+            tijoriData.forEach(row => {
+                // Ensure details is an object
+                if (typeof row.details === 'string') {
+                    try { row.details = JSON.parse(row.details); } catch (e) { row.details = {}; }
+                }
+
+                if (!companyMap.has(row.company)) {
+                    // Initialize with category-mapped details
+                    const details = {};
+                    Object.keys(row.details).forEach(k => {
+                        let val = row.details[k];
+                        if (k === 'buy_amount' || k === 'deal_value') val = parseCurrency(val);
+                        else if (k === 'qty' || k === 'quantity') val = parseQty(val);
+                        else val = new Set([val]); // For listing unique strings
+
+                        details[k] = { [row.category]: val };
+                    });
+
+                    companyMap.set(row.company, {
+                        company: row.company,
+                        symbol: row.symbol,
+                        categories: new Set([row.category]),
+                        latest_date: row.date,
+                        market_cap: row.market_cap,
+                        details: details,
+                        scraped_at: row.scraped_at
+                    });
+                } else {
+                    const existing = companyMap.get(row.company);
+                    existing.categories.add(row.category);
+
+                    // Accumulate details per category
+                    Object.keys(row.details).forEach(k => {
+                        if (!existing.details[k]) existing.details[k] = {};
+
+                        let currentVal = existing.details[k][row.category];
+                        let newVal = row.details[k];
+
+                        if (k === 'buy_amount' || k === 'deal_value') {
+                            existing.details[k][row.category] = (currentVal || 0) + parseCurrency(newVal);
+                        } else if (k === 'qty' || k === 'quantity') {
+                            existing.details[k][row.category] = (currentVal || 0) + parseQty(newVal);
+                        } else {
+                            if (!existing.details[k][row.category]) existing.details[k][row.category] = new Set();
+                            if (existing.details[k][row.category] instanceof Set) {
+                                existing.details[k][row.category].add(newVal);
+                            } else {
+                                existing.details[k][row.category] = new Set([currentVal, newVal]);
+                            }
+                        }
+                    });
+
+                    // Update to latest date/mcap
+                    if (row.date && (!existing.latest_date || row.date > existing.latest_date)) {
+                        existing.latest_date = row.date;
+                        existing.market_cap = row.market_cap || existing.market_cap;
+                    }
+                }
+            });
+
+            const groupedData = Array.from(companyMap.values()).map(item => ({
+                ...item,
+                category: Array.from(item.categories).join(', '), // For search/filter
+                categories_list: Array.from(item.categories).sort(),     // For rendering badges
+                date: item.latest_date
+            }));
+
+            // Collect all unique keys from details for dynamic columns
+            const allKeys = new Set();
+            const ignoredKeys = new Set(['company', 'sector_industry', 'date', 'announcement_date', 'deal_date', 'market_cap', 'market_cap_cr', 'mcap_cr', 'deal_type', 'fund_count', 'fund_name', 'symbol']);
+
+            groupedData.forEach(row => {
+                if (row.details) {
+                    Object.keys(row.details).forEach(k => {
+                        if (!ignoredKeys.has(k)) {
+                            allKeys.add(k);
+                        }
+                    });
+                }
+            });
+
+            // Sort keys for consistent column order
+            const dynamicKeys = Array.from(allKeys).sort();
+
+            // 2. Build Table Headers
+            const headerRow = $('#tijoriTable thead tr');
+            headerRow.empty();
+
+            // Fixed Headers
+            headerRow.append('<th>Company</th>');
+            headerRow.append('<th>Category</th>');
+            headerRow.append('<th>Day %</th>');
+            headerRow.append('<th>Date</th>');
+
+            // Dynamic Headers
+            dynamicKeys.forEach(k => {
+                let title = k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                headerRow.append(`<th>${title}</th>`);
+            });
+
+            headerRow.append('<th class="text-end">Market Cap (Cr.)</th>');
+
+            // 3. Build Column Definitions
+            const columns = [
+                {
+                    data: 'company',
+                    render: function (data) {
+                        return `<div class="fw-medium">${data}</div>`;
+                    }
+                },
+                {
+                    data: 'categories_list',
+                    render: function (data, type, row) {
+                        if (type === 'filter') return row.category;
+                        if (type === 'sort') return data[0];
+
+                        return `<div class="d-flex flex-wrap gap-1">
+                            ${data.map(cat => `<span class="badge badge-${cat}">${cat.replace(/-/g, ' ')}</span>`).join('')}
+                        </div>`;
+                    }
+                },
+                {
+                    data: 'symbol', // Use symbol to lookup price
+                    defaultContent: '-',
+                    render: function (data, type, row) {
+                        if (!data || typeof priceHistoryData === 'undefined') return '-';
+
+                        const history = priceHistoryData[data + '.NS'] || priceHistoryData[data]; // Try .NS or raw
+                        if (history && history.length > 0) {
+                            const latest = history[history.length - 1];
+                            const prev = history.length > 1 ? history[history.length - 2] : latest;
+
+                            const price = latest.close;
+                            const prevPrice = prev.close;
+                            const change = price - prevPrice;
+                            const changePct = (change / prevPrice) * 100;
+
+                            const colorClass = change >= 0 ? 'text-success' : 'text-danger';
+                            const arrow = change >= 0 ? '▲' : '▼';
+
+                            return `
+                                <div class="${colorClass} fw-bold" style="font-size: 1.1rem;">
+                                    ${arrow} ${Math.abs(changePct).toFixed(2)}%
+                                </div>
+                                <div class="text-secondary small" style="font-size: 0.7rem; opacity: 0.8;">
+                                    ₹${price.toFixed(1)}
+                                </div>
+                            `;
+                        }
+                        return '-';
+                    }
+                },
+                {
+                    data: 'date',
+                    render: function (data) {
+                        return data ? `<span class="text-nowrap">${data}</span>` : '<span class="text-muted">-</span>';
+                    }
+                }
+            ];
+
+            // Add dynamic columns
+            dynamicKeys.forEach(k => {
+                columns.push({
+                    data: `details.${k}`,
+                    defaultContent: '-',
+                    render: function (data) {
+                        if (!data || typeof data !== 'object') return data || '-';
+
+                        const entries = Object.entries(data);
+                        if (entries.length === 0) return '-';
+
+                        const renderValue = (key, val) => {
+                            if (key === 'buy_amount' || key === 'deal_value') return formatCurrency(val);
+                            if (key === 'qty' || key === 'quantity') return val.toLocaleString();
+                            if (val instanceof Set) return Array.from(val).filter(v => v && v !== '-').join(', ');
+                            return val;
+                        };
+
+                        if (entries.length === 1) return renderValue(k, entries[0][1]);
+
+                        // Render multiple values with category labels
+                        return `<div class="multi-value-container">
+                            ${entries.map(([cat, val]) => `
+                                <div class="multi-value-item">
+                                    <div class="multi-value-label">${cat.replace(/-/g, ' ')}</div>
+                                    <div class="multi-value-content">${renderValue(k, val)}</div>
+                                </div>
+                            `).join('')}
+                        </div>`;
+                    }
+                });
+            });
+
+            // Market Cap
+            columns.push({
+                data: 'market_cap',
+                className: 'text-end market-cap',
+                render: function (data) {
+                    return data ? parseFloat(data).toLocaleString() : '-';
+                }
+            });
+
+            // 4. Initialize DataTable
+            const table = $('#tijoriTable').DataTable({
+                data: groupedData,
+                columns: columns,
+                order: [[3, 'desc']], // Sort by Date (index 3)
+                pageLength: 25,
+                responsive: true,
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search companies...",
+                    lengthMenu: "Show _MENU_ entries"
+                },
+                dom: '<"d-flex justify-content-between align-items-center flex-wrap gap-2"lf>rt<"d-flex justify-content-between align-items-center flex-wrap gap-2"ip>'
+            });
+
+            // Filter functionality
+            $('#categoryFilter').on('change', function () {
+                table.column(0).search(this.value).draw();
+            });
+        });
+    </script>
+</body>
+
+</html>

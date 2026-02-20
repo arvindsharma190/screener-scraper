@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Intelligence Dashboard</title>
+    <link rel="stylesheet" href="dashboard_style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="glass-container">
+        <header>
+            <div class="logo-section">
+                <div class="logo">📊</div>
+                <h1>Stock Intelligence Dashboard</h1>
+            </div>
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <span class="stat-label">📈 Total Companies</span>
+                    <span id="total-count" class="stat-value">0</span>
+                </div>
+                <div class="stat-card gold">
+                    <span class="stat-label">⚡ Quick Access</span>
+                    <div class="list-buttons">
+                        <a href="bookmarks.html" target="_blank" class="view-watchlist-btn">Watchlist ⭐</a>
+                        <a href="buylist.html" target="_blank" class="view-watchlist-btn view-buylist-btn"
+                            style="background: #e91e63;">Buy List 🛒</a>
+                        <a href="company_analysis.html" target="_blank" class="view-watchlist-btn"
+                            style="background: #8b5cf6;">Company Analysis 🔍</a>
+                        <a href="chart.html" target="_blank" class="view-watchlist-btn"
+                            style="background: #089981;">Technical Chart 📊</a>
+                        <a href="industry_analysis.html" target="_blank" class="view-watchlist-btn"
+                            style="background: #0ea5e9;">Market & Sectors 🏗️</a>
+                        <a href="tijori_dashboard.html" target="_blank" class="view-watchlist-btn"
+                            style="background: #f59e0b;">Tijori Dashboard ⚡</a>
+                        <button id="updateDataBtn" class="view-watchlist-btn"
+                            style="background: #e91e63; border: none; cursor: pointer; font-family: inherit; font-size: inherit; color: white;"
+                            onclick="showUpdateModal()">🔄 Update Data</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+
+
+        <!-- Main Dashboard Tab -->
+        <main id="main-dashboard" class="tab-panel active">
+            <section class="controls">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search Company...">
+                </div>
+                <div class="lynch-filters">
+                    <button class="lynch-filter-btn" data-category="">All</button>
+                    <button class="lynch-filter-btn" data-category="slow-grower">Slow Grower</button>
+                    <button class="lynch-filter-btn" data-category="stalwart">Stalwart</button>
+                    <button class="lynch-filter-btn" data-category="fast-grower">Fast Grower</button>
+                    <button class="lynch-filter-btn" data-category="cyclical">Cyclical</button>
+                    <button class="lynch-filter-btn" data-category="turnaround">Turnaround</button>
+                    <button class="lynch-filter-btn" data-category="asset-play">Asset Play</button>
+                    <button class="lynch-filter-btn" data-category="avoid">Avoid</button>
+                </div>
+                <div class="filter-toggle">
+                    <button id="net-op-toggle-btn" class="checkpoint-btn">🚀 Net OP Growth</button>
+                    <button id="de-low-toggle-btn" class="checkpoint-btn">📉 D/E < 0.25</button>
+                            <button id="filter-toggle-btn" class="filter-btn">🔽 Filter</button>
+                </div>
+                <div id="filters-grid" class="filters-grid" style="display: none;">
+                    <div class="filter-group">
+                        <label>Sales Growth (%)</label>
+                        <div class="range-inputs">
+                            <input type="number" id="sales-min" placeholder="Min">
+                            <input type="number" id="sales-max" placeholder="Max">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Profit Growth (%)</label>
+                        <div class="range-inputs">
+                            <input type="number" id="profit-min" placeholder="Min">
+                            <input type="number" id="profit-max" placeholder="Max">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Market Cap (Cr)</label>
+                        <div class="range-inputs">
+                            <input type="number" id="cap-min" placeholder="Min">
+                            <input type="number" id="cap-max" placeholder="Max">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Debt to Equity Ratio</label>
+                        <div class="range-inputs">
+                            <input type="number" id="debt-min" placeholder="Min" step="0.1">
+                            <input type="number" id="debt-max" placeholder="Max" step="0.1">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Quarterly Sales Growth</label>
+                        <div class="checkbox-filters">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="sales-growth-filter">
+                                <label for="sales-growth-filter">YoY Positive 📈</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="sales-qoq-filter">
+                                <label for="sales-qoq-filter">QoQ Positive ↗️</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Operating Profit Growth</label>
+                        <div class="checkbox-filters">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="profit-yoy-filter">
+                                <label for="profit-yoy-filter">YoY Positive 💰</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="profit-qoq-filter">
+                                <label for="profit-qoq-filter">QoQ Positive 📈</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Days Since Result</label>
+                        <div class="range-inputs">
+                            <input type="number" id="result-days-min" placeholder="Min" title="Minimum Days Back">
+                            <input type="number" id="result-days-max" placeholder="Max" title="Maximum Days Back">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Original File Sequence</label>
+                        <div class="sort-buttons">
+                            <button id="sort-cap-high" class="sort-btn">Recently Scraped ↓</button>
+                            <button id="sort-cap-low" class="sort-btn">Oldest Scraped ↑</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <section class="visuals full-width">
+                <div class="metrics-grid glass-card">
+                    <div class="list-header">
+                        <span class="col-bookmark text-center">⭐</span>
+                        <span class="col-buy text-center">Buy</span>
+                        <span class="col-result-date text-center sortable" data-sort="Result_Date">Result Date</span>
+                        <span class="col-company sortable" data-sort="Company">Company</span>
+                        <span class="col-sector sortable" data-sort="Sector">Sector</span>
+                        <span class="col-trend-2y text-center">Trend (2Y)</span>
+                        <span class="col-change text-center sortable" data-sort="Day_Change_Pct">Day %</span>
+                        <span class="col-market-cap text-center sortable" data-sort="Market_Cap">M.Cap (Cr)</span>
+                        <span class="col-debt text-center sortable" data-sort="Debt_to_Equity">D/E</span>
+                        <span class="col-qoq-profit text-center sortable" data-sort="Profit_QoQ_Growth">QoQ
+                            Profit</span>
+                        <span class="col-lynch text-center">Lynch Category</span>
+                        <span class="col-notes text-center">Notes</span>
+                    </div>
+                    <div id="company-list" class="company-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Company Analysis Tab -->
+
+    </div>
+
+    <!-- Notes Modal -->
+    <div id="notes-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="notes-company-name">Company Notes</h3>
+                <button class="modal-close" onclick="window.closeNotesModal()">×</button>
+            </div>
+            <textarea id="notes-textarea" placeholder="Add your notes here..."></textarea>
+            <div class="modal-footer">
+                <button class="btn-save" onclick="window.saveNotes()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data source generated by Python script -->
+    <script src="sparkline_data.js"></script>
+    <script src="dashboard_app.js?v=20260220201713"></script>
+    <!-- Hover Preview Tooltip -->
+    <div id="hover-preview-tooltip" class="hover-preview-tooltip" style="display: none;">
+        <div class="hover-preview-content">
+            <h2 id="hover-company-name">Company Name</h2>
+            <div class="hover-grid">
+                <!-- 1. Key Metrics -->
+                <div class="hover-card metrics-card">
+                    <h3>📋 Key Metrics</h3>
+                    <div id="hover-metrics-grid" class="hover-metrics-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+                <!-- 2. Quarterly Chart -->
+                <div class="hover-card chart-card">
+                    <h3>📊 Quarterly Trend</h3>
+                    <div class="mini-chart-wrapper">
+                        <canvas id="hover-quarterly-chart"></canvas>
+                    </div>
+                </div>
+                <!-- 3. Annual Chart -->
+                <div class="hover-card chart-card">
+                    <h3>💰 Annual P&L</h3>
+                    <div class="mini-chart-wrapper">
+                        <canvas id="hover-annual-chart"></canvas>
+                    </div>
+                </div>
+                <!-- 4. Reserves Chart -->
+                <div class="hover-card chart-card">
+                    <h3>🏦 Reserves & Borrowings</h3>
+                    <div class="mini-chart-wrapper">
+                        <canvas id="hover-reserves-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Update Data Modal -->
+    <div id="updateModal"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:10000; display:none; align-items:center; justify-content:center;">
+        <div
+            style="background:#1a1d27; border:1px solid #2a2e39; border-radius:16px; width:720px; max-width:90vw; max-height:85vh; display:flex; flex-direction:column; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+            <div
+                style="padding:20px 24px; border-bottom:1px solid #2a2e39; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 style="margin:0; color:#e5e7eb; font-size:18px;">🔄 Data Update Pipeline</h3>
+                    <span id="updateStatus" style="font-size:12px; color:#787b86;">Ready</span>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <label
+                        style="font-size:12px; color:#9ca3af; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" id="quickModeToggle" style="accent-color: #e91e63;">
+                        Quick Mode
+                    </label>
+                    <button id="startUpdateBtn" onclick="startUpdate()"
+                        style="background:#089981; color:white; border:none; padding:8px 20px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px;">▶
+                        Start</button>
+                    <button onclick="hideUpdateModal()"
+                        style="background:#363c4e; color:#9ca3af; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
+                </div>
+            </div>
+            <div id="updateLog"
+                style="padding:16px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.7; color:#9ca3af; overflow-y:auto; flex:1; min-height:300px; max-height:60vh; background:#0d0e12; margin:12px; border-radius:8px;">
+                <div style="color:#555;">Waiting to start...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update Data feature - works only when served via server.py
+        let updatePollTimer = null;
+        let updateLinesSeen = 0;
+
+        function showUpdateModal() {
+            const modal = document.getElementById('updateModal');
+            modal.style.display = 'flex';
+        }
+
+        function hideUpdateModal() {
+            document.getElementById('updateModal').style.display = 'none';
+            if (updatePollTimer) { clearInterval(updatePollTimer); updatePollTimer = null; }
+        }
+
+        function startUpdate() {
+            const isQuick = document.getElementById('quickModeToggle').checked;
+            const mode = isQuick ? 'quick' : 'full';
+            const log = document.getElementById('updateLog');
+            const btn = document.getElementById('startUpdateBtn');
+            const status = document.getElementById('updateStatus');
+
+            // Check if running via server (http)
+            if (window.location.protocol === 'file:') {
+                log.innerHTML = '<div style="color:#f23645;">⚠️ Cannot run updates from file:// protocol.</div>' +
+                    '<div style="color:#9ca3af; margin-top:8px;">To use this feature, start the server:</div>' +
+                    '<div style="color:#089981; margin-top:4px; font-family:monospace;">python3 server.py</div>' +
+                    '<div style="color:#9ca3af; margin-top:4px;">Then open <span style="color:#3b82f6;">http://localhost:8000/dashboard.html</span></div>';
+                return;
+            }
+
+            log.innerHTML = '<div style="color:#089981;">Starting ' + mode + ' update...</div>';
+            btn.disabled = true;
+            btn.textContent = '⏳ Running...';
+            btn.style.background = '#363c4e';
+            status.textContent = 'Running...';
+            status.style.color = '#ff9800';
+            updateLinesSeen = 0;
+
+            fetch('/api/update/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: mode })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) {
+                        log.innerHTML += '<div style="color:#f23645;">' + data.error + '</div>';
+                        resetUpdateBtn();
+                        return;
+                    }
+                    // Start polling for updates
+                    updatePollTimer = setInterval(pollUpdate, 800);
+                })
+                .catch(err => {
+                    log.innerHTML += '<div style="color:#f23645;">Connection error: ' + err.message + '</div>';
+                    resetUpdateBtn();
+                });
+        }
+
+        function pollUpdate() {
+            fetch('/api/update/status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ since: updateLinesSeen })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    const log = document.getElementById('updateLog');
+
+                    // Append new lines
+                    if (data.log && data.log.length > 0) {
+                        data.log.forEach(line => {
+                            const div = document.createElement('div');
+                            // Color code based on content
+                            if (line.includes('✅')) div.style.color = '#089981';
+                            else if (line.includes('❌') || line.includes('Error')) div.style.color = '#f23645';
+                            else if (line.includes('⚠️')) div.style.color = '#ff9800';
+                            else if (line.includes('>>>') || line.includes('🚀') || line.includes('🎉')) div.style.color = '#3b82f6';
+                            else if (line.includes('===')) div.style.color = '#555';
+                            else div.style.color = '#9ca3af';
+                            div.textContent = line;
+                            log.appendChild(div);
+                        });
+                        updateLinesSeen = data.total_lines;
+                        log.scrollTop = log.scrollHeight;
+                    }
+
+                    // Check if finished
+                    if (!data.running && data.finished_at) {
+                        clearInterval(updatePollTimer);
+                        updatePollTimer = null;
+                        const status = document.getElementById('updateStatus');
+
+                        if (data.exit_code === 0) {
+                            status.textContent = 'Completed ✅';
+                            status.style.color = '#089981';
+                            const div = document.createElement('div');
+                            div.style.color = '#089981';
+                            div.style.marginTop = '8px';
+                            div.textContent = '🎉 Reload the page to see updated data.';
+                            log.appendChild(div);
+                        } else {
+                            status.textContent = 'Failed ❌';
+                            status.style.color = '#f23645';
+                        }
+                        resetUpdateBtn();
+                    }
+                })
+                .catch(() => { });
+        }
+
+        function resetUpdateBtn() {
+            const btn = document.getElementById('startUpdateBtn');
+            btn.disabled = false;
+            btn.textContent = '▶ Start';
+            btn.style.background = '#089981';
+        }
+    </script>
+
+</body>
+
+</html>
